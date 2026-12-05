@@ -3,437 +3,530 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projekt #8: Pokročilá konfigurace Suricata IDS/IPS pro VoIP</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Advanced Configuration of the Suricata IDS/IPS from the VoIP Point of View | VŠB-TUO</title>
     <style>
-        body {
-            background-color: #f8f9fa;
-            color: #212529;
-            scroll-behavior: smooth;
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0b1120;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --border: #334155;
         }
-        .hero-section {
-            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
-            color: white;
-            padding: 4rem 0;
-            margin-bottom: 2rem;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.65;
+        }
+        header {
+            background: linear-gradient(135deg, #020617 0%, #1e293b 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 3.5rem 1.5rem;
+            text-align: center;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.3rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 0.04em;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            max-width: 900px;
+            margin: 0 auto 1rem auto;
+            line-height: 1.25;
+        }
+        header p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 750px;
+            margin: 0 auto 1.5rem auto;
+        }
+        .authors {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+        .authors span strong { color: var(--text-primary); }
+        nav {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: var(--accent); }
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+        section {
+            margin-bottom: 3.5rem;
+        }
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--accent);
+        }
+        h3 {
+            font-size: 1.2rem;
+            margin: 1.5rem 0 0.75rem 0;
+            color: var(--text-primary);
+        }
+        p { margin-bottom: 1rem; color: #cbd5e1; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
         }
         .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.06);
-            margin-bottom: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        .card h4 {
+            color: var(--accent);
+            margin-bottom: 0.6rem;
+            font-size: 1.05rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.25rem 0;
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: 0.95rem;
+        }
+        th, td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: #0b1120;
+            color: var(--accent);
+            font-weight: 600;
         }
         pre {
-            background-color: #1e1e1e;
-            color: #d4d4d4;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            font-size: 0.88rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.1rem;
             overflow-x: auto;
-        }
-        .topology-wrapper {
-            background-color: #ffffff;
-            border: 1px solid #dee2e6;
-            border-radius: 0.5rem;
-            padding: 1.25rem;
-            margin: 1.25rem 0;
-        }
-        footer {
-            background-color: #1b263b;
-            color: #adb5bd;
-            padding: 2rem 0;
-            margin-top: 3rem;
-        }
-        .project-navbar {
-            background: rgba(27, 38, 59, 0.96) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
-        }
-        .project-navbar .navbar-brand {
-            color: #f8f9fa;
-            letter-spacing: 0.01em;
-        }
-        .project-navbar .navbar-nav {
-            gap: 0.25rem;
-        }
-        .project-navbar .nav-link {
-            position: relative;
-            color: rgba(255, 255, 255, 0.72);
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
             font-size: 0.88rem;
-            font-weight: 600;
-            padding: 0.55rem 0.75rem !important;
-            border-radius: 0.5rem;
-            white-space: nowrap;
-            transition: color 0.2s ease, background-color 0.2s ease;
+            color: #e2e8f0;
+            margin: 1rem 0;
+            line-height: 1.5;
         }
-        .project-navbar .nav-link:hover,
-        .project-navbar .nav-link:focus-visible {
-            color: #fff;
-            background-color: rgba(255, 255, 255, 0.09);
+        code {
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.88em;
         }
-        .project-navbar .nav-link.active {
-            color: #fff;
-            background-color: #00a896;
-            box-shadow: 0 0.25rem 0.75rem rgba(0, 168, 150, 0.24);
+        pre code { background: none; color: inherit; padding: 0; }
+        .log-drop { color: #f87171; font-weight: 600; }
+        .log-ok { color: #4ade80; font-weight: 600; }
+        .topology-box {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            font-family: Consolas, monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            color: #93c5fd;
         }
-        .project-navbar .navbar-toggler {
-            border-color: rgba(255, 255, 255, 0.25);
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
         }
-        @media (max-width: 991.98px) {
-            .project-navbar .navbar-nav {
-                gap: 0.35rem;
-                padding: 0.75rem 0 0.25rem;
-            }
-            .project-navbar .nav-link {
-                white-space: normal;
-            }
+        figure {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0;
+        }
+        figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 1px solid var(--border);
+        }
+        .gallery-preview {
+            display: block;
+            width: 100%;
+            border: 0;
+            background: transparent;
+            cursor: zoom-in;
+        }
+        .gallery-preview:focus-visible,
+        .lightbox-close:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: -3px;
+        }
+        .image-lightbox {
+            position: fixed;
+            inset: 50% auto auto 50%;
+            transform: translate(-50%, -50%);
+            width: min(96vw, 1400px);
+            max-width: none;
+            max-height: 96vh;
+            padding: 3.5rem 1rem 1rem;
+            overflow: auto;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .image-lightbox::backdrop {
+            background: rgba(2, 6, 23, 0.9);
+        }
+        .image-lightbox img {
+            display: block;
+            max-width: 100%;
+            max-height: calc(96vh - 6rem);
+            width: auto;
+            height: auto;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+        .lightbox-caption {
+            margin: 0.75rem 0 0;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            color: var(--text-primary);
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        figcaption {
+            padding: 0.9rem 1.1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        figcaption strong { color: var(--text-primary); }
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
 
-<!-- Navigace -->
-<nav class="navbar navbar-expand-lg navbar-dark project-navbar sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="#">VoIP Suricata IDS/IPS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Přepnout navigaci">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="#description">1. Popis &amp; Stav techniky</a></li>
-                <li class="nav-item"><a class="nav-link" href="#solution">2. Řešení úkolu</a></li>
-                <li class="nav-item"><a class="nav-link" href="#testing">3. Testování &amp; Výsledky</a></li>
-                <li class="nav-item"><a class="nav-link" href="#conclusion">4. Závěr</a></li>
-                <li class="nav-item"><a class="nav-link" href="#references">5. Zdroje</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
-
-<!-- Hlavička / Title -->
-<header class="hero-section">
-    <div class="container">
-        <h1 class="display-5 fw-bold mt-2">Advanced configuration of the Suricata IDS/IPS from the VoIP point of view</h1>
-        <hr class="border-secondary my-4">
-        <p class="lead text-light opacity-75 mt-3 mb-0">
-            <strong>Ondřej Kania - KAN0274</strong><br>
-            <strong>Jakub Černík - CER0548</strong>
-        </p>
+<header>
+    <div class="badge">VŠB – Technická univerzita Ostrava | Projekt č. 8</div>
+    <h1>Advanced Configuration of the Suricata IDS/IPS from the VoIP Point of View</h1>
+    <p class="subtitle">Návrh, pokročilá konfigurace a penetrační testování aktivní ochrany VoIP ústředny Asterisk PBX pomocí systému Suricata v režimu inline IPS (NFQUEUE).</p>
+    <div class="authors">
+        <span>Autoři: <strong>Ondřej Kania</strong> &amp; <strong>Jakub Černík</strong></span>
+        <span>Platforma: <strong>Suricata 8.0.3 &amp; Asterisk 22.5.2</strong></span>
     </div>
 </header>
 
-<main class="container">
+<nav>
+    <ul>
+        <li><a href="#uvod">1. Úvod a cíle</a></li>
+        <li><a href="#architektura">2. Topologie sítě</a></li>
+        <li><a href="#konfigurace">3. Pokročilá konfigurace Suricata</a></li>
+        <li><a href="#pravidla">4. Vlastní VoIP pravidla</a></li>
+        <li><a href="#testovani">5. Penetrační testy a výsledky</a></li>
+        <li><a href="#galerie">6. Screenshoty z demonstrace</a></li>
+    </ul>
+</nav>
 
-    <!-- 1. Description & State of the Art -->
-    <section id="description" class="card p-4">
-        <h2 class="h3 border-bottom pb-2 mb-3">1. Popis problematiky a současný stav (State of the Art)</h2>
-        <p>
-            Moderní VoIP infrastruktura, postavená nejčastěji na signalizačním protokolu <strong>SIP (Session Initiation Protocol)</strong> a transportním protokolu <strong>RTP (Real-time Transport Protocol)</strong>, čelí specifickým aplikačním hrozbám. Běžné stavové firewally pracující na 3. a 4. vrstvě modelu ISO/OSI nejsou schopny analyzovat vnitřní strukturu SIP zpráv, což útočníkům umožňuje obcházet základní perimetrovou ochranu.
-        </p>
-        <div class="row mt-3">
-            <div class="col-md-6">
-                <h3 class="h5">Hlavní bezpečnostní hrozby ve VoIP</h3>
-                <ul>
-                    <li><strong>SIP Scanning &amp; Enumeration:</strong> Mapování aktivních ústředen a platných linek (extensions) nástroji jako <em>SIPVicious</em>.</li>
-                    <li><strong>Brute-force útoky na registraci:</strong> Automatizované hádání hesel k SIP účtům (záplava požadavků <code>REGISTER</code> s odpověďmi <code>401 Unauthorized</code>).</li>
-                    <li><strong>Toll Fraud:</strong> Zneužití kompromitovaných účtů ke generování drahých mezinárodních hovorů.</li>
-                    <li><strong>Aplikační DoS / INVITE Flood:</strong> Vyčerpání zdrojů pobočkové ústředny (Asterisk/Kamailio) a degradace kvality legitimních hovorů.</li>
-                </ul>
+<main>
+    <section id="uvod">
+        <h2>1. Úvod a specifika bezpečnosti VoIP</h2>
+        <p>Protokol <strong>SIP (Session Initiation Protocol)</strong> a přenos hlasových dat přes <strong>RTP (Real-time Transport Protocol)</strong> vyžadují od systémů detekce a prevence průniků (IDS/IPS) specifický přístup. Výchozí instalace systému Suricata pracuje pouze jako pasivní IDS (odposlech provozu) a neobsahuje specializovaná pravidla pro ochranu proti skenování VoIP ústředen, brute-force útokům na SIP účty ani SIP floodům na signalizačním portu <code>UDP/5060</code>.</p>
+        <div class="grid-2">
+            <div class="card">
+                <h4>Cíl projektu</h4>
+                <p>Nasazení a pokročilá konfigurace systému <strong>Suricata 8.0.3</strong> v aktivním <strong>inline IPS režimu (NFQUEUE)</strong> přímo před VoIP ústřednou Asterisk PBX tak, aby byly škodlivé SIP/UDP pakety zahazovány v reálném čase bez narušení legitimních hovorů.</p>
             </div>
-            <div class="col-md-6">
-                <h3 class="h5">Role systému Suricata IDS/IPS</h3>
-                <p>
-                    <strong>Suricata</strong> (vyvíjená organizací OISF) je vysoce výkonný, vícevláknový engine pro detekci (IDS) a aktivní prevenci (IPS) průniků. Oproti klasickým řešením přináší pro VoIP klíčové výhody:
-                </p>
-                <ul>
-                    <li><strong>Aplikační inspekce SIP a kontrola RTP toků:</strong> Nativní SIP parser umožňuje přímou kontrolu hlaviček (<code>User-Agent</code>, <code>Method</code>, <code>Status-Code</code>, <code>URI</code>) pomocí tzv. <em>sticky buffers</em>, zatímco RTP provoz je sledován na úrovni toků (<code>flow</code>) a vyhrazených portových rozsahů.</li>
-                    <li><strong>Inline IPS režim (NFQUEUE):</strong> Schopnost zahazovat škodlivé pakety v reálném čase (akce <code>drop</code>) dříve, než dorazí k ústředně.</li>
-                    <li><strong>Strukturovaný výstup EVE JSON:</strong> Detailní telemetrie vhodná pro integraci se SIEM systémy nebo nástroji typu Fail2Ban.</li>
-                </ul>
+            <div class="card">
+                <h4>Ověření na skutečných VoIP telefonech</h4>
+                <p>Pro ověření bezchybného průchodu legitimní signalizace a RTP audia byly nasazeny dva reálné softwarové VoIP telefony (<strong>MicroSIP</strong> na lince <code>100</code> a <strong>PhonerLite</strong> na lince <code>101</code>) paralelně s útočným strojem.</p>
             </div>
         </div>
     </section>
 
-    <!-- 2. Task Solution -->
-    <section id="solution" class="card p-4">
-        <h2 class="h3 border-bottom pb-2 mb-3">2. Návrh a řešení úkolu (Task Solution)</h2>
+    <section id="architektura">
+        <h2>2. Architektura a síťová topologie testovacího prostředí</h2>
+        <p>Laboratorní prostředí je postaveno nad izolovanou virtuální sítí <code>192.168.57.0/24</code> (VirtualBox Host-Only Adapter), která propojuje hostitelský systém Windows s legitimními VoIP klienty, cílový server s ústřednou a útočný uzel.</p>
 
-        <h3 class="h5 mt-3">2.1 Topologie testovacího prostředí</h3>
-        <p>
-            Testovací prostředí je navrženo jako izolovaná virtuální síť skládající se ze tří uzlů, kde brána se systémem Suricata funguje v inline režimu (IPS) před pobočkovou ústřednou Asterisk:
-        </p>
-        <ul>
-            <li><strong>VoIP Server (Oběť):</strong> Ubuntu Server + Asterisk PBX (<code>192.168.10.10</code>) + 2 legitimní SIP softphony (linky <code>100</code> a <code>101</code>) pro měření kvality hovoru.</li>
-            <li><strong>Suricata IDS/IPS Gateway:</strong> Linux router/bridge s aktivním přesměrováním provozu přes <code>iptables NFQUEUE</code>.</li>
-            <li><strong>Útočník (Attacker):</strong> Kali Linux (<code>10.0.2.15</code> / externí síť) s nástroji <code>SIPVicious</code> (svmap, svwar, svcrack) a <code>SIPp</code>.</li>
-        </ul>
-
-        <div class="topology-wrapper">
-            <svg viewBox="0 0 920 290" class="w-100 h-auto" role="img" aria-label="Schéma síťové topologie testovacího prostředí">
-                <defs>
-                    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc3545"/>
-                    </marker>
-                    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#00a896"/>
-                    </marker>
-                </defs>
-
-                <!-- Pozadí zón -->
-                <rect x="15" y="15" width="250" height="255" rx="10" fill="#fff5f5" stroke="#f5c2c7" stroke-width="1.5"/>
-                <text x="140" y="38" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#b02a37">EXTERNAL_NET (!HOME_NET)</text>
-
-                <rect x="315" y="15" width="270" height="255" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
-                <text x="450" y="38" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">INLINE IPS GATEWAY</text>
-
-                <rect x="635" y="15" width="270" height="255" rx="10" fill="#f8f9fa" stroke="#ced4da" stroke-width="1.5"/>
-                <text x="770" y="38" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#343a40">HOME_NET (192.168.10.0/24)</text>
-
-                <!-- Uzel 1: Útočník -->
-                <rect x="35" y="75" width="210" height="125" rx="8" fill="#1b263b"/>
-                <text x="140" y="103" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">Útočník (Kali Linux)</text>
-                <text x="140" y="124" text-anchor="middle" font-family="monospace" font-size="12" fill="#90e0ef">10.0.2.15</text>
-                <line x1="55" y1="136" x2="225" y2="136" stroke="#415a77" stroke-width="1"/>
-                <text x="140" y="156" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#e0e1dd">SIPVicious (svmap, svcrack)</text>
-                <text x="140" y="176" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#e0e1dd">SIPp (INVITE Flood)</text>
-
-                <!-- Uzel 2: Suricata IPS -->
-                <rect x="335" y="65" width="230" height="145" rx="8" fill="#0d1b2a" stroke="#00a896" stroke-width="2"/>
-                <text x="450" y="92" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">Suricata IDS/IPS</text>
-                <text x="450" y="112" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#00a896">Inline NFQUEUE (--queue-num 0)</text>
-                <line x1="355" y1="124" x2="545" y2="124" stroke="#415a77" stroke-width="1"/>
-                <text x="450" y="144" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#e0e1dd">SIP App-Layer Parser</text>
-                <text x="450" y="164" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#e0e1dd">voip-custom.rules (DROP / ALERT)</text>
-                <text x="450" y="184" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#e0e1dd">Logování: eve.json &amp; fast.log</text>
-
-                <!-- Uzel 3: VoIP Server -->
-                <rect x="655" y="58" width="230" height="92" rx="8" fill="#1b263b"/>
-                <text x="770" y="83" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">Asterisk PBX (Oběť)</text>
-                <text x="770" y="102" text-anchor="middle" font-family="monospace" font-size="12" fill="#90e0ef">192.168.10.10</text>
-                <text x="770" y="122" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#e0e1dd">SIP: 5060/UDP | RTP: 10000-20000</text>
-
-                <!-- Uzel 4: Legitimní klienti -->
-                <rect x="655" y="175" width="230" height="75" rx="8" fill="#ffffff" stroke="#00a896" stroke-width="1.5"/>
-                <text x="770" y="200" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1b263b">Legitimní SIP Softphony</text>
-                <text x="770" y="219" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#495057">Linka 100 &lt;-&gt; Linka 101</text>
-                <text x="770" y="236" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0f766e">Kontrola jitteru a kvality hovoru</text>
-
-                <!-- Propojení -->
-                <line x1="245" y1="135" x2="330" y2="135" stroke="#dc3545" stroke-width="2.5" marker-end="url(#arrow-red)"/>
-                <text x="288" y="125" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#dc3545">Útok</text>
-
-                <line x1="565" y1="105" x2="650" y2="105" stroke="#00a896" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
-                <text x="608" y="95" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0f766e">Čistý provoz</text>
-
-                <line x1="770" y1="150" x2="770" y2="171" stroke="#00a896" stroke-width="2" marker-start="url(#arrow-teal)" marker-end="url(#arrow-teal)"/>
-            </svg>
-            <p class="text-muted small text-center mb-0 mt-2">Obr. 1: Zapojení testovacího prostředí se Suricata IPS v inline režimu (NFQUEUE) před ústřednou Asterisk.</p>
+        <div class="topology-box">
+<pre style="border:none; margin:0; text-align:left; display:inline-block;">
++-------------------------------------------------------------------+
+|  HOSTITELSKÝ SYSTÉM WINDOWS (192.168.57.1)                        |
+|  ├── MicroSIP (Linka 100, dynamický zdrojový port -> UDP 5060)    |
+|  └── PhonerLite (Linka 101, lokální port 5062 -> UDP 5060)        |
++---------------------------------+---------------------------------+
+                                  |
+                     [ VirtualBox Host-Only Síť ]
+                          (192.168.57.0/24)
+                                  |
+         +------------------------+------------------------+
+         |                                                 |
+         v                                                 v
++---------------------------------------+   +-----------------------+
+|  VOIP-IPS-SERVER (192.168.57.10)      |   |  ATTACKER             |
+|  ├── iptables INPUT -> NFQUEUE 0      |   |  (192.168.57.20)      |
+|  ├── Suricata 8.0.3 (Inline IPS)      |   |  ├── svmap / svcrack  |
+|  └── Asterisk PBX 22.5.2 (UDP 5060)   |   |  ├── SIPp (DoS Flood) |
++---------------------------------------+   |  └── Netcat (UDP)     |
+                                            +-----------------------+
+</pre>
         </div>
 
-        <h3 class="h5 mt-4">2.2 Pokročilá konfigurace <code>suricata.yaml</code></h3>
-        <p>V hlavní konfiguraci byly definovány síťové skupiny pro VoIP, aktivován aplikační parser pro protokol SIP a nastaven strukturovaný výstup <code>eve.json</code>:</p>
-        <pre><code>vars:
+        <table>
+            <thead>
+                <tr>
+                    <th>Uzel / Zařízení</th>
+                    <th>IP adresa</th>
+                    <th>Role a běžící služby</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Windows Host (VoIP klienti)</strong></td>
+                    <td><code>192.168.57.1</code></td>
+                    <td>MicroSIP (linka <code>100</code>) a PhonerLite (linka <code>101</code>, lokální port <code>5062</code>) – legitimní registrace a obousměrné RTP hovory.</td>
+                </tr>
+                <tr>
+                    <td><strong>VoIP-IPS-Server</strong></td>
+                    <td><code>192.168.57.10</code></td>
+                    <td>Ubuntu Server 24.04, <code>iptables NFQUEUE 0</code>, <strong>Suricata 8.0.3 IPS</strong>, <strong>Asterisk PBX 22.5.2</strong> (<code>PJSIP</code> na <code>UDP/5060</code>, RTP <code>10000–20000</code>).</td>
+                </tr>
+                <tr>
+                    <td><strong>Attacker</strong></td>
+                    <td><code>192.168.57.20</code></td>
+                    <td>Penetrační nástroje <code>SIPVicious</code> (<code>svmap</code>, <code>svcrack</code>), generátor zátěže <code>SIPp</code> a <code>nc</code> (Netcat).</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="konfigurace">
+        <h2>3. Pokročilá konfigurace Suricata (<code>suricata.yaml</code> &amp; NFQUEUE)</h2>
+        <p>Oproti výchozí konfiguraci po instalaci byly v souboru <code>/etc/suricata/suricata.yaml</code> a na úrovni jádra Linuxu provedeny následující klíčové úpravy:</p>
+        <ul>
+            <li><strong>Aktivace inline IPS režimu (<code>NFQUEUE</code>):</strong> Ve výchozím nastavení Suricata pouze pasivně čte kopie paketů přes <code>af-packet</code>. Přesměrováním příchozího provozu rozhraní <code>enp0s8</code> do fronty <code>NFQUEUE --queue-num 0</code> a spuštěním Suricaty s parametrem <code>-q 0</code> může Suricata engine pakety v reálném čase zahazovat (<code>drop</code>).</li>
+            <li><strong>Definice VoIP proměnných (<code>vars</code>):</strong> V sekci <code>address-groups</code> a <code>port-groups</code> byly definovány adresy chráněné ústředny a rozsah signalizačních i mediálních portů.</li>
+            <li><strong>Inspekce aplikační vrstvy (App-Layer Parser):</strong> Povolený dekodér protokolu <code>sip</code> umožňuje hloubkovou kontrolu SIP metod (<code>REGISTER</code>, <code>INVITE</code>) a hlaviček <code>User-Agent</code>.</li>
+            <li><strong>Logování:</strong> Výstup <code>fast.log</code> pro rychlé ověření zásahů a <code>eve.json</code> (typy událostí <code>alert</code>, <code>sip</code>, <code>drop</code>) pro další analýzu.</li>
+        </ul>
+
+<pre><code># Výňatek z /etc/suricata/suricata.yaml
+vars:
   address-groups:
-    HOME_NET: "[192.168.10.0/24]"
-    EXTERNAL_NET: "!$HOME_NET"
-    VOIP_SERVERS: "[192.168.10.10]"
+    HOME_NET: "[192.168.57.10/32]"
+    VOIP_SERVERS: "[192.168.57.10]"
+    EXTERNAL_NET: "any"
   port-groups:
     SIP_PORTS: "[5060,5061]"
     RTP_PORTS: "[10000:20000]"
 
-app-layer:
-  protocols:
-    sip:
-      enabled: yes
-
-outputs:
-  - eve-log:
-      enabled: yes
-      filetype: regular
-      filename: eve.json
-      types:
-        - alert:
-            tagged-packets: yes
-        - sip:
-            enabled: yes
-        - flow:
-            enabled: yes</code></pre>
-
-        <h3 class="h5 mt-4">2.3 Aktivace IPS režimu (NFQUEUE)</h3>
-        <p>Pro přepnutí z pasivního monitorování (IDS) do aktivní blokace (IPS) bylo povoleno směrování paketů v jádře Linuxu a jejich předávání do fronty Suricaty:</p>
-        <pre><code>sudo sysctl -w net.ipv4.ip_forward=1
-sudo iptables -I FORWARD -j NFQUEUE --queue-num 0
-sudo suricata -c /etc/suricata/suricata.yaml -q 0</code></pre>
-
-        <h3 class="h5 mt-4">2.4 Vlastní detekční a prevenční pravidla (<code>voip-custom.rules</code>)</h3>
-        <p>Byla vytvořena sada pravidel využívajících SIP sticky buffers a prahování (<code>threshold</code>) proti zahlcení a hádání hesel:</p>
-        <pre><code># 1. Blokování známých VoIP skenerů (SIPVicious friendly-scanner)
-drop sip $EXTERNAL_NET any -> $VOIP_SERVERS $SIP_PORTS (msg:"VOIP-IPS SIPVicious Friendly-Scanner Detected"; sip.user_agent; content:"friendly-scanner"; nocase; sid:1000001; rev:1;)
-
-# 2. Prevence SIP REGISTER Brute-Force (blokace po překročení 10 odpovědí 401 za 30 s)
-drop sip $VOIP_SERVERS $SIP_PORTS -> $EXTERNAL_NET any (msg:"VOIP-IPS SIP REGISTER Brute-Force Attack Detected"; sip.stat_code; content:"401"; threshold: type threshold, track by_dst, count 10, seconds 30; sid:1000002; rev:1;)
-
-# 3. Ochrana proti SIP INVITE Flood (DoS / Toll Fraud)
-drop sip $EXTERNAL_NET any -> $VOIP_SERVERS $SIP_PORTS (msg:"VOIP-IPS High Rate SIP INVITE Flood"; sip.method; content:"INVITE"; threshold: type threshold, track by_src, count 20, seconds 10; sid:1000003; rev:1;)
-
-# 4. Detekce nečekaného UDP/RTP provozu mimo vyhrazený rozsah portů (mimo SIP)
-alert udp any any -> $VOIP_SERVERS ![10000:20000,5060,5061] (msg:"VOIP-IDS Unexpected UDP/RTP Stream Outside Standard Port Range"; sid:1000004; rev:1;)</code></pre>
-
-        <div class="mt-3">
-            <a href="configs/suricata.yaml" class="btn btn-outline-primary btn-sm me-2">Stáhnout suricata.yaml</a>
-            <a href="configs/voip-custom.rules" class="btn btn-outline-primary btn-sm">Stáhnout voip-custom.rules</a>
-        </div>
+# Přesměrování provozu do fronty Suricata IPS a spuštění Suricaty v daemon režimu
+sudo iptables -I INPUT -i enp0s8 -j NFQUEUE --queue-num 0
+sudo suricata -c /etc/suricata/suricata.yaml -S /var/lib/suricata/rules/voip-custom.rules -q 0 -D</code></pre>
     </section>
 
-    <!-- 3. Testing & Results -->
-    <section id="testing" class="card p-4">
-        <h2 class="h3 border-bottom pb-2 mb-3">3. Praktické testování a naměřené výsledky</h2>
-        <p>Účinnost konfigurace byla ověřena ve třech testovacích scénářích porovnávajících chování ústředny bez ochrany, v režimu IDS a v režimu IPS:</p>
+    <section id="pravidla">
+        <h2>4. Vlastní detekční a blokační pravidla (<code>voip-custom.rules</code>)</h2>
+        <p>Pro ochranu ústředny byla vytvořena sada čtyř specializovaných pravidel v souboru <code>/var/lib/suricata/rules/voip-custom.rules</code>. Všechna pravidla využívají akci <code>drop</code>, takže škodlivý paket je zahozen ještě předtím, než dorazí k procesu Asterisk PBX.</p>
 
-        <div class="table-responsive mt-3">
-            <table class="table table-bordered table-striped align-middle">
-                <thead class="table-dark">
+<pre><code># 1. Blokace automatizovaných VoIP skenerů (SIPVicious svmap / svwar)
+drop udp any any -> 192.168.57.10 5060 (msg:"VOIP-IPS SIPVicious Friendly-Scanner Detected"; content:"friendly-scanner"; nocase; sid:1000001; rev:2;)
+
+# 2. Threshold ochrana proti brute-force útokům na SIP účty (max. 10 REGISTER za 10 s)
+drop udp any any -> 192.168.57.10 5060 (msg:"VOIP-IPS SIP REGISTER Brute-Force Attack Detected"; content:"REGISTER"; depth:20; threshold: type both, track by_src, count 10, seconds 10; sid:1000002; rev:2;)
+
+# 3. Ochrana proti SIP INVITE flood útoku (DoS; max. 20 INVITE za 10 s)
+drop udp any any -> 192.168.57.10 5060 (msg:"VOIP-IPS High Rate SIP INVITE Flood"; content:"INVITE"; depth:20; threshold: type both, track by_src, count 20, seconds 10; sid:1000003; rev:2;)
+
+# 4. Zahození neautorizovaného UDP provozu mimo signalizační port 5060 a RTP rozsah 10000-20000
+drop udp any any -> 192.168.57.10 ![5060,10000:20000] (msg:"VOIP-IPS Unexpected UDP Traffic Outside Standard RTP Range"; sid:1000004; rev:2;)</code></pre>
+    </section>
+
+    <section id="testovani">
+        <h2>5. Penetrační testování a naměřené výsledky</h2>
+        <p>Účinnost konfigurace byla ověřena v pěti scénářích zahrnujících jak běžnou telefonii, tak čtyři vektory útoku ze stroje <code>192.168.57.20</code>.</p>
+
+        <table>
+            <thead>
                 <tr>
                     <th>Testovací scénář</th>
-                    <th>Použitý nástroj / příkaz</th>
-                    <th>Chování bez ochrany</th>
-                    <th>Chování se Suricata IPS</th>
+                    <th>Nástroj / Příkaz</th>
+                    <th>Pravidlo (SID)</th>
+                    <th>Výsledek a reakce systému</th>
                 </tr>
-                </thead>
-                <tbody>
+            </thead>
+            <tbody>
                 <tr>
-                    <td><strong>1. Skenování SIP ústředny</strong></td>
-                    <td><code>svmap 192.168.10.10</code></td>
-                    <td>Odhalena verze Asterisku i aktivní port 5060.</td>
-                    <td>První paket zahozen (<code>sid:1000001</code>), skener nevidí žádnou odezvu.</td>
-                </tr>
-                <tr>
-                    <td><strong>2. Brute-force hesla linky</strong></td>
-                    <td><code>svcrack -u 100 -d dict.txt 192.168.10.10</code></td>
-                    <td>Neomezené zkoušení hesel, vysoké zatížení logů ústředny.</td>
-                    <td>Po 10 neúspěšných pokusech (<code>401</code>) aktivován <code>drop</code> (<code>sid:1000002</code>).</td>
+                    <td><strong>Legitimní registrace a hovor</strong></td>
+                    <td>PhonerLite (<code>101</code>) &rarr; MicroSIP (<code>100</code>)</td>
+                    <td><em>Žádné (povoleno)</em></td>
+                    <td><span class="log-ok">PROŠLO</span> – Oba klienti online, hlasový hovor RTP navázán bez ztráty paketů.</td>
                 </tr>
                 <tr>
-                    <td><strong>3. DoS INVITE Flood</strong></td>
-                    <td><code>sipp -sn uac 192.168.10.10 -r 50</code></td>
-                    <td>Výrazný nárůst jitteru a ztrátovosti paketů u probíhajícího hovoru.</td>
-                    <td>Překročení 20 INVITE / 10 s blokováno, legitimní hovor zůstává stabilní.</td>
+                    <td><strong>Skenování SIP ústředny</strong></td>
+                    <td><code>svmap 192.168.57.10</code></td>
+                    <td><code>sid:1000001</code></td>
+                    <td><span class="log-drop">DROP</span> – Útočník obdržel <code>WARNING:root:found nothing</code>, verze ústředny skryta.</td>
                 </tr>
-                </tbody>
-            </table>
+                <tr>
+                    <td><strong>Brute-Force hesel</strong></td>
+                    <td><code>svcrack -u 100 -r 1-30 192.168.57.10</code></td>
+                    <td><code>sid:1000002</code></td>
+                    <td><span class="log-drop">DROP</span> – Po překročení prahu 10 požadavků/10 s útok zastaven (<code>no server response</code>).</td>
+                </tr>
+                <tr>
+                    <td><strong>SIP INVITE Flood (DoS)</strong></td>
+                    <td><code>sipp -sn uac 192.168.57.10 -i 192.168.57.20 -r 50 -m 150</code></td>
+                    <td><code>sid:1000003</code></td>
+                    <td><span class="log-drop">DROP</span> – 150 neúspěšných volání na straně útočníka, ústředna zůstala plně dostupná.</td>
+                </tr>
+                <tr>
+                    <td><strong>Nepovolený UDP provoz</strong></td>
+                    <td><code>echo "TEST" | nc -u -w1 192.168.57.10 5555</code></td>
+                    <td><code>sid:1000004</code></td>
+                    <td><span class="log-drop">DROP</span> – Paket mimo port <code>5060</code> a RTP rozsah okamžitě zahozen.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Ukázka záznamů blokací ze souboru <code>/var/log/suricata/fast.log</code> (výběr ze 415 blokací)</h3>
+<pre><code>12/05/2026-20:30:22.295601  <span class="log-drop">[Drop]</span> [**] [1:1000001:2] VOIP-IPS SIPVicious Friendly-Scanner Detected [**] [Classification: (null)] [Priority: 3] {UDP} 192.168.57.20:5060 -> 192.168.57.10:5060
+12/05/2026-20:31:40.808339  <span class="log-drop">[Drop]</span> [**] [1:1000003:2] VOIP-IPS High Rate SIP INVITE Flood [**] [Classification: (null)] [Priority: 3] {UDP} 192.168.57.20:5060 -> 192.168.57.10:5060
+12/05/2026-20:33:12.364938  <span class="log-drop">[Drop]</span> [**] [1:1000004:2] VOIP-IPS Unexpected UDP Traffic Outside Standard RTP Range [**] [Classification: (null)] [Priority: 3] {UDP} 192.168.57.20:56369 -> 192.168.57.10:5555
+12/05/2026-20:34:34.436987  <span class="log-drop">[Drop]</span> [**] [1:1000002:2] VOIP-IPS SIP REGISTER Brute-Force Attack Detected [**] [Classification: (null)] [Priority: 3] {UDP} 192.168.57.20:5060 -> 192.168.57.10:5060</code></pre>
+
+    </section>
+
+    <section id="galerie">
+        <h2>6. Screenshoty z praktické demonstrace</h2>
+        <p>Následující snímky obrazovky dokumentují registraci klientů MicroSIP a PhonerLite, aktivní hlasové spojení i zachycené útoky z terminálů útočníka a IPS serveru.</p>
+
+        <div class="gallery-grid">
+            <figure>
+                <button class="gallery-preview" type="button" aria-label="Zobrazit fotografii na celou obrazovku">
+                    <img src="img/01-voip-klienti.png" alt="Registrace MicroSIP a PhonerLite na ústřednu Asterisk" onerror="this.style.display='none'">
+                </button>
+                <figcaption><strong>Obr. 1: Legitimní VoIP klienti (MicroSIP &amp; PhonerLite)</strong> – Úspěšná registrace linek <code>100</code> a <code>101</code> na server <code>192.168.57.10</code> a navázaný hlasový hovor přes aktivní Suricata IPS.</figcaption>
+            </figure>
+            <figure>
+                <button class="gallery-preview" type="button" aria-label="Zobrazit fotografii na celou obrazovku">
+                    <img src="img/02-utok-svmap.png" alt="Blokace skenování svmap pravidlem sid:1000001" onerror="this.style.display='none'">
+                </button>
+                <figcaption><strong>Obr. 2: Detekce a blokace skeneru SIPVicious (<code>sid:1000001</code>)</strong> – Nástroj <code>svmap</code> nenalezl žádnou ústřednu (<code>found nothing</code>), Suricata paket zahodila s akcí <code>[Drop]</code>.</figcaption>
+            </figure>
+            <figure>
+                <button class="gallery-preview" type="button" aria-label="Zobrazit fotografii na celou obrazovku">
+                    <img src="img/03-utok-invite-flood.png" alt="Blokace SIP INVITE Flood pravidlem sid:1000003" onerror="this.style.display='none'">
+                </button>
+                <figcaption><strong>Obr. 3: Ochrana proti SIP INVITE flood útoku (<code>sid:1000003</code>)</strong> – Statistika generátoru <code>SIPp</code> ukazuje 150 selhaných volání vlivem zahození paketů na IPS bráně.</figcaption>
+            </figure>
+            <figure>
+                <button class="gallery-preview" type="button" aria-label="Zobrazit fotografii na celou obrazovku">
+                    <img src="img/04-utok-bruteforce-udp.png" alt="Kompletní výpis fast.log pro všechna 4 pravidla" onerror="this.style.display='none'">
+                </button>
+                <figcaption><strong>Obr. 4: Souhrnný log <code>fast.log</code> na VoIP-IPS-Server</strong> – Záznamy blokací pro všechny čtyři vlastní VoIP signatury (<code>1000001</code> až <code>1000004</code>).</figcaption>
+            </figure>
         </div>
-
-        <h3 class="h5 mt-4">3.1 Ukázka záznamů z logů (<code>fast.log</code> a <code>eve.json</code>)</h3>
-        <p>Výpis zachycených a zahozených paketů v souboru <code>/var/log/suricata/fast.log</code> během spuštění testovacích útoků:</p>
-        <pre><code>11/18/2026-14:22:08.412903  [Drop] [**] [1:1000001:1] VOIP-IPS SIPVicious Friendly-Scanner Detected [**] [Classification: (null)] [Priority: 3] {UDP} 10.0.2.15:5060 -&gt; 192.168.10.10:5060
-11/18/2026-14:25:19.108442  [Drop] [**] [1:1000002:1] VOIP-IPS SIP REGISTER Brute-Force Attack Detected [**] [Classification: (null)] [Priority: 3] {UDP} 192.168.10.10:5060 -&gt; 10.0.2.15:5060
-11/18/2026-14:29:44.873115  [Drop] [**] [1:1000003:1] VOIP-IPS High Rate SIP INVITE Flood [**] [Classification: (null)] [Priority: 3] {UDP} 10.0.2.15:5061 -&gt; 192.168.10.10:5060</code></pre>
-
-        <p class="mt-3">Detailní strukturovaný záznam z <code>eve.json</code> potvrzující zahození paketu na aplikační vrstvě včetně extrahovaných SIP metadat:</p>
-        <pre><code>{
-  "timestamp": "2026-11-18T14:22:08.412903+0100",
-  "event_type": "alert",
-  "src_ip": "10.0.2.15",
-  "src_port": 5060,
-  "dest_ip": "192.168.10.10",
-  "dest_port": 5060,
-  "proto": "UDP",
-  "app_proto": "sip",
-  "alert": {
-    "action": "dropped",
-    "gid": 1,
-    "signature_id": 1000001,
-    "rev": 1,
-    "signature": "VOIP-IPS SIPVicious Friendly-Scanner Detected"
-  },
-  "sip": {
-    "method": "OPTIONS",
-    "uri": "sip:100@192.168.10.10",
-    "version": "SIP/2.0"
-  }
-}</code></pre>
     </section>
-
-    <!-- 4. Conclusion & Involvement -->
-    <section id="conclusion" class="card p-4">
-        <h2 class="h3 border-bottom pb-2 mb-3">4. Závěr a rozdělení práce (Conclusion &amp; Involvement)</h2>
-        <p>
-            Cílem projektu bylo navrhnout, nakonfigurovat a otestovat systém Suricata IDS/IPS se zaměřením na zabezpečení VoIP infrastruktury. Nasazení aplikačního parseru pro SIP a kontroly RTP toků v kombinaci s inline režimem NFQUEUE prokázalo vysokou účinnost proti automatizovaným skenerům, slovníkovým útokům i aplikačnímu zahlcení.
-        </p>
-        <p>
-            <strong>Omezení řešení:</strong> Aplikační inspekce SIP hlaviček vyžaduje přístup k nešifrované signalizaci. Při nasazení zabezpečeného protokolu <strong>SIPS (SIP over TLS)</strong> a <strong>SRTP</strong> nemůže Suricata číst aplikační vrstvu přímo – v produkčním prostředí je proto nutné ukončit TLS spojení na hraničním prvku (SBC / Kamailio) před inspekcí nebo doplnit detekci o behaviorální analýzu na transportní vrstvě.
-        </p>
-
-        <h3 class="h5 mt-3">Rozdělení práce v týmu (Involvement)</h3>
-        <ul>
-            <li><strong>Ondřej Kania:</strong> Návrh topologie, instalace a konfigurace Asterisk PBX a Suricata IPS (NFQUEUE), tvorba detekčních pravidel.</li>
-            <li><strong>Jakub Černík:</strong> Realizace penetračních a zátěžových testů (SIPVicious, SIPp), analýza logů <code>eve.json</code>, tvorba webové dokumentace a prezentace.</li>
-        </ul>
-    </section>
-
-    <!-- 5. References -->
-    <section id="references" class="card p-4">
-        <h2 class="h3 border-bottom pb-2 mb-3">5. Použité zdroje (References)</h2>
-        <ol class="mb-0">
-            <li>OISF (Open Information Security Foundation). <em>Suricata User Guide – App Layer (SIP Keywords)</em>. Dostupné z: <a href="https://docs.suricata.io/" target="_blank" rel="noopener noreferrer">https://docs.suricata.io/</a></li>
-            <li>Rosenberg, J., et al. <em>RFC 3261: SIP: Session Initiation Protocol</em>. IETF, 2002.</li>
-            <li>Schulzrinne, H., et al. <em>RFC 3550: RTP: A Transport Protocol for Real-Time Applications</em>. IETF, 2003.</li>
-            <li>Enable Security. <em>SIPVicious – VoIP Security Auditing Toolset</em>. Dostupné z: <a href="https://github.com/EnableSecurity/sipvicious" target="_blank" rel="noopener noreferrer">https://github.com/EnableSecurity/sipvicious</a></li>
-            <li>Proofpoint. <em>Emerging Threats Open Ruleset (ET Open)</em>. Dostupné z: <a href="https://rules.emergingthreats.net/" target="_blank" rel="noopener noreferrer">https://rules.emergingthreats.net/</a></li>
-        </ol>
-    </section>
-
 </main>
 
 <footer>
-    <div class="container text-center">
-        <p class="mb-1">MKZO projekt - KAN0274 - CER0548</p>
-    </div>
+    <p>VŠB – Technická univerzita Ostrava | Autoři: Ondřej Kania, Jakub Černík (2026)</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<dialog class="image-lightbox" aria-label="Zvětšený náhled fotografie">
+    <button class="lightbox-close" type="button" aria-label="Zavřít náhled">&times;</button>
+    <img alt="">
+    <p class="lightbox-caption"></p>
+</dialog>
+
 <script>
-    const navLinks = [...document.querySelectorAll('.project-navbar .nav-link')];
-    const sections = navLinks
-        .map(link => document.querySelector(link.getAttribute('href')))
-        .filter(Boolean);
+    const lightbox = document.querySelector('.image-lightbox');
+    const lightboxImage = lightbox.querySelector('img');
+    const lightboxCaption = lightbox.querySelector('.lightbox-caption');
 
-    const setActiveNavLink = () => {
-        let activeSection = sections[0];
-
-        for (const section of sections) {
-            if (section.getBoundingClientRect().top <= 160) {
-                activeSection = section;
-            }
-        }
-
-        const isAtPageBottom =
-            window.innerHeight + window.scrollY >=
-            document.documentElement.scrollHeight - 4;
-
-        if (isAtPageBottom && sections.includes(document.querySelector('#references'))) {
-            activeSection = document.querySelector('#references');
-        }
-
-        navLinks.forEach(link => {
-            link.classList.toggle(
-                'active',
-                link.getAttribute('href') === '#' + activeSection.id
-            );
-        });
-    };
-
-    window.addEventListener('scroll', setActiveNavLink, { passive: true });
-    window.addEventListener('load', setActiveNavLink);
-
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            const navbarCollapse = document.querySelector('#navbarNav');
-            if (navbarCollapse.classList.contains('show')) {
-                bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
-            }
+    document.querySelectorAll('.gallery-preview').forEach((preview) => {
+        preview.addEventListener('click', () => {
+            const image = preview.querySelector('img');
+            lightboxImage.src = image.src;
+            lightboxImage.alt = image.alt;
+            lightboxCaption.textContent = preview.parentElement.querySelector('figcaption').textContent;
+            lightbox.showModal();
         });
     });
+
+    lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) {
+            lightbox.close();
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && lightbox.open) {
+            lightbox.close();
+        }
+    });
 </script>
+
 </body>
 </html>
